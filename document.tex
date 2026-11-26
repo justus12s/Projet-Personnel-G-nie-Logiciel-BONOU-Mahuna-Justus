@@ -1,0 +1,506 @@
+\documentclass[12pt, a4paper]{article}
+
+%==================== PACKAGES ====================
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[top=2.6cm,bottom=2.4cm,left=2.4cm,right=2.4cm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{makecell}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\usepackage{float}
+\usetikzlibrary{calc,positioning,babel}
+
+%==================== PALETTE ====================
+\definecolor{primary}{RGB}{34,76,92}
+\definecolor{accent}{RGB}{199,111,65}
+\definecolor{soft}{RGB}{74,124,137}
+\definecolor{dark}{RGB}{55,60,65}
+\definecolor{bg}{RGB}{249,246,240}
+\definecolor{rowalt}{RGB}{237,243,242}
+\definecolor{shadow}{RGB}{210,205,195}
+
+% hyperref chargé en dernier, après la définition des couleurs
+\usepackage[colorlinks=true,linkcolor=primary,urlcolor=primary]{hyperref}
+
+%==================== PARAMÈTRES ====================
+\newcommand{\matiere}{Génie Logiciel}
+\newcommand{\theme}{Système de sécurisation des motos par démarrage biométrique et journalisation GPS}
+\newcommand{\niveau}{Ingénieur 2 — Génie Mathématique et Modélisation}
+\newcommand{\encadrant}{Dr. Gilbert CAPO-CHICHI}
+\newcommand{\anneeuniv}{2026–2027}
+\newcommand{\auteur}{BONOU Mahuna Justus}
+
+%==================== LISTES ====================
+\setlist[itemize]{label=$\bullet$}
+
+%==================== TITRES ====================
+\titleformat{\section}
+{\Large\bfseries\color{primary}}
+{\textcolor{accent}{\thesection.}}
+{0.6em}
+{}
+[\vspace{0.3em}{\color{accent}\rule{\linewidth}{0.8pt}}]
+\titlespacing*{\section}{0pt}{2em}{0.8em}
+
+\titleformat{\subsection}
+{\large\bfseries\color{primary}}
+{\textcolor{accent}{\thesubsection}}
+{0.6em}
+{}
+\titlespacing*{\subsection}{0pt}{1.6em}{0.7em}
+
+\titleformat{name=\subsection,numberless}
+{\large\bfseries\color{primary}}
+{\textcolor{accent}{\rule[0.25ex]{0.5em}{0.5em}}}
+{0.5em}
+{}
+\titlespacing*{name=\subsection,numberless}{0pt}{1.6em}{0.7em}
+
+\titleformat{name=\section,numberless}
+{\Large\bfseries\color{primary}}
+{\textcolor{accent}{\rule[0.3ex]{0.6em}{0.6em}}}
+{0.6em}
+{}
+[\vspace{0.3em}{\color{accent}\rule{\linewidth}{0.8pt}}]
+\titlespacing*{name=\section,numberless}{0pt}{2em}{0.8em}
+
+%==================== EN-TÊTE / PIED ====================
+\pagestyle{fancy}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\ \ #1}}
+\providecommand{\subsectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+\newcommand{\hfstyle}{%
+	\fancyhf{}
+	\fancyhead[L]{\color{soft}\footnotesize\scshape\matiere}
+	\fancyhead[R]{\color{dark}\footnotesize\itshape BONOU Mahuna Justus}
+	\fancyfoot[L]{\color{dark}\footnotesize UNSTIM\,--\,ENSGMM2}
+	\fancyfoot[C]{\color{primary}\small\textemdash\ \thepage\ \textemdash}
+	\fancyfoot[R]{\color{dark}\footnotesize\anneeuniv}
+	\renewcommand{\headrule}{\hbox to\headwidth{\color{accent}\leaders\hrule height 0.5pt\hfill}}
+	\renewcommand{\footrule}{\hbox to\headwidth{\color{soft!45}\leaders\hrule height 0.3pt\hfill}}
+	\renewcommand{\headrulewidth}{0.5pt}
+	\renewcommand{\footrulewidth}{0.3pt}}
+\hfstyle
+\fancypagestyle{plain}{\hfstyle}
+
+%==================== TABLEAUX ====================
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\hcell}[1]{\textcolor{white}{\textbf{#1}}}
+\arrayrulecolor{primary!35}
+\setlength{\arrayrulewidth}{0.5pt}
+\newcommand{\tablestyle}{\small\rowcolors{2}{rowalt}{white}}
+
+%==================== BOÎTES ====================
+\newtcolorbox{conclusionbox}{
+	enhanced, breakable, colback=bg, colframe=bg,
+	borderline west={3pt}{0pt}{accent},
+	boxrule=0pt, arc=3pt, left=10pt, right=10pt, top=8pt, bottom=8pt,
+	sharp corners=downhill
+}
+\newtcolorbox{schemabox}{
+	enhanced, colback=white, frame hidden, boxrule=0pt, arc=4pt,
+	height=7cm, valign=center, halign=center,
+	overlay={\draw[dashed,primary!45,line width=0.8pt,rounded corners=4pt]
+		(frame.south west) rectangle (frame.north east);}
+}
+\newcommand{\stepbox}[2]{%
+	\begin{tcolorbox}[enhanced, breakable, colback=bg, colframe=bg, boxrule=0pt,
+		borderline west={3.5pt}{0pt}{primary}, arc=2pt, left=10pt, right=8pt, top=4pt, bottom=4pt,
+		before skip=5pt, after skip=5pt]
+		\textbf{\textcolor{primary}{#1}}\,#2
+	\end{tcolorbox}%
+}
+
+%==================== EMPLACEMENTS POUR DIAGRAMMES ====================
+\newcommand{\diagramplaceholder}[3]{%
+	% #1 = légende, #2 = label, #3 = chemin du fichier
+	\begin{figure}[H]
+		\centering
+		\begin{tcolorbox}[enhanced, colback=white, colframe=primary!55, boxrule=0.8pt, arc=3pt,
+			width=0.95\textwidth, height=10cm, valign=center, halign=center]
+			\textcolor{dark!45}{\itshape\small Espace réservé pour le diagramme}\\[0.5cm]
+			\textcolor{dark!35}{\footnotesize Insérer : \texttt{\textbackslash includegraphics[width=\textbackslash linewidth]\{#3\}}}\\[0.2cm]
+			\textcolor{dark!25}{\scriptsize (ou remplacer par le code TikZ du diagramme)}
+		\end{tcolorbox}
+		\caption{#1}
+		\label{#2}
+	\end{figure}
+}
+
+\newcommand{\figplaceholder}[3]{%
+	% #1 = légende, #2 = label, #3 = chemin du fichier
+	\begin{figure}[H]
+		\centering
+		\begin{tcolorbox}[enhanced, colback=white, colframe=primary!55, boxrule=0.8pt, arc=3pt,
+			width=0.95\textwidth, height=6cm, valign=center, halign=center]
+			\textcolor{dark!45}{\itshape\small Espace réservé}\\[0.4cm]
+			\textcolor{dark!35}{\footnotesize Insérer : \texttt{\textbackslash includegraphics\{#3\}}}
+		\end{tcolorbox}
+		\caption{#1}
+		\label{#2}
+	\end{figure}
+}
+
+% Insertion d'image sans erreur si le fichier est absent
+\newcommand{\safelogo}[1]{%
+	\IfFileExists{#1}{\includegraphics[height=1.8cm]{#1}}{\rule{0pt}{1.8cm}}}
+
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{3em}
+
+%==================== PAGE DE GARDE ====================
+\newcommand{\pagedegarde}{%
+	\thispagestyle{empty}
+	\begin{tikzpicture}[remember picture, overlay]
+		\fill[primary] (current page.north west) rectangle ([yshift=-0.8cm]current page.north east);
+		\fill[accent]  ([yshift=-0.8cm]current page.north west) rectangle ([yshift=-0.95cm]current page.north east);
+		\fill[primary] (current page.south west) rectangle ([yshift=0.95cm]current page.south east);
+		\fill[accent]  ([yshift=0.95cm]current page.south west) rectangle ([yshift=1.10cm]current page.south east);
+	\end{tikzpicture}
+	\vspace*{0.9cm}
+	\noindent
+	\begin{minipage}[c]{0.48\textwidth}\raggedright
+		\safelogo{pictures/unstim.png}\par\vspace{2pt}
+		{\bfseries\small\textcolor{primary}{UNSTIM}}\par
+		{\scriptsize\textcolor{dark}{Université Nationale des Sciences, \newline Technologies, Ingénierie et Mathématiques}}
+	\end{minipage}\hfill
+	\begin{minipage}[c]{0.48\textwidth}\raggedleft
+		\safelogo{pictures/ensgmm.png}\par\vspace{2pt}
+		{\bfseries\small\textcolor{primary}{ENSGMM}}\par
+		{\scriptsize\textcolor{dark}{École Nationale Supérieure de Génie Mathématique et Modélisation}}
+	\end{minipage}
+	\vspace{1.5cm}
+	\begin{center}
+		{\Large\bfseries\textcolor{primary}{\matiere}}\par
+		\vspace{0.4cm}
+		{\color{accent}\rule{0.35cm}{0.35cm}}\hspace{0.3cm}{\color{soft}\rule{0.35cm}{0.35cm}}\hspace{0.3cm}{\color{primary}\rule{0.35cm}{0.35cm}}
+	\end{center}
+	\vspace{1.2cm}
+	\begin{center}
+		\begin{tcolorbox}[enhanced, colback=bg, colframe=primary, boxrule=0.7pt, arc=2pt,
+			left=15pt, right=15pt, top=12pt, bottom=12pt,
+			width=0.88\textwidth, halign=center]
+			{\color{dark}\itshape\small Thème}\\[10pt]
+			{\Large\bfseries\color{primary}\theme}
+		\end{tcolorbox}
+	\end{center}
+	\vspace{0.8cm}
+	\begin{center}
+		{\large\bfseries\textcolor{soft}{\niveau}}
+	\end{center}
+	\vfill
+	\begin{center}
+		{\color{dark}\small Sous la direction de}\\[4pt]
+		{\Large\bfseries\textcolor{primary}{\encadrant}}\\[0.7cm]
+		{\color{dark}\small Travail réalisé par}\\[4pt]
+		{\Large\bfseries\textcolor{primary}{\auteur}}\\[0.8cm]
+		{\color{dark}\small Année universitaire : \anneeuniv}
+	\end{center}
+	\vspace*{0.5cm}
+	\newpage
+}
+
+%==================== DOCUMENT ====================
+\begin{document}
+	
+	% la page de garde porte une numérotation à part pour éviter un doublon « page 1 »
+	\pagenumbering{alph}
+	\pagedegarde
+	\pagenumbering{arabic}
+	
+	\tableofcontents
+	\newpage
+	
+	\listoffigures
+	\newpage
+	
+	\listoftables
+	\newpage
+	
+	%==================== INTRODUCTION GÉNÉRALE ====================
+	\section*{Introduction générale}
+	\addcontentsline{toc}{section}{Introduction générale}
+	
+	La sécurité des biens personnels constitue une préoccupation majeure en milieu universitaire. À l'UNSTIM, les quatre cas de vol de motos enregistrés en janvier 2025 ont révélé les limites des dispositifs classiques et conduit l'association des étudiants à lancer une compétition pour la conception d'un système de sécurisation fondé sur le démarrage biométrique. Le présent document constitue le dossier de conception de ce système, enrichi d'un module de journalisation GPS fonctionnant hors ligne.
+	
+	\subsection*{Problématique}
+	Comment sécuriser le démarrage des motos à l'UNSTIM tout en garantissant une traçabilité géographique des tentatives, sans dépendre d'une connexion internet permanente ?
+	
+	\subsection*{Objectifs}
+	\textbf{Objectif général} : concevoir un système embarqué de démarrage biométrique avec journalisation GPS, fonctionnant hors ligne.
+	
+	\textbf{Objectifs spécifiques} :
+	\begin{itemize}[leftmargin=1.5em]
+		\item enrôler les conducteurs autorisés par empreinte digitale ;
+		\item authentifier localement une empreinte et décider du démarrage ;
+		\item acquérir et journaliser la position GPS de chaque tentative ;
+		\item bloquer le démarreur après échecs répétés et alerter l'administrateur ;
+		\item synchroniser le journal de manière opportuniste (BLE, Wi-Fi, USB) ;
+		\item administrer le système (utilisateurs, motos, paramètres).
+	\end{itemize}
+	
+	\newpage
+	
+	%==================== 1. CONTEXTE ====================
+	\Needspace{14\baselineskip}
+	\section{Contexte du problème}
+	En janvier 2025, l'UNSTIM a enregistré quatre cas de vol de moto. Ce chiffre, rapporté à la population estudiantine et à l'importance de la moto comme moyen de déplacement, révèle une situation préoccupante : les dispositifs de sécurité classiques (cadenas, bloque-disque, alarme, clé mécanique) ne suffisent plus à protéger les engins. Ces systèmes reposent tous sur un objet matériel qui peut être forcé, coupé, copié ou volé. Leur point faible est commun : l'authentification repose sur un élément que l'on peut dérober ou reproduire.
+	
+	Face à ce constat, l'association des étudiants, par la voix de sa présidente, a lancé une compétition visant à concevoir un système de sécurisation des motos fondé sur le démarrage biométrique. L'objectif est de remplacer ou de compléter l'authentification par objet par une authentification par caractéristique humaine (empreinte digitale) que l'on ne peut ni voler ni copier facilement.
+	
+	Cependant, sécuriser le démarrage ne suffit pas à lui seul : un système purement biométrique autorise ou refuse, mais il ne dit pas où, quand et dans quelles circonstances les tentatives ont eu lieu. Or, dans un contexte de vol, l'information géographique est décisive : elle permet de savoir si une tentative a été faite au parking de l'université, devant le domicile de l'étudiant, ou dans une zone suspecte ; elle permet de corréler plusieurs tentatives rapprochées ; elle rend une alerte réellement actionnable. C'est pourquoi le dispositif est enrichi d'un module d'enregistrement de l'emplacement des tentatives, fondé sur un récepteur GPS passif, fonctionnant sans connexion internet : le GPS écoute les signaux satellites, le contrôleur embarqué horodate et stocke localement chaque événement avec sa position, et la synchronisation vers le serveur se fait de manière opportuniste (Bluetooth, Wi-Fi local, USB), sans jamais conditionner le démarrage.
+	
+	Le projet s'inscrit donc dans un contexte de vulnérabilité matérielle avérée, de pertes financières pour les étudiants, et de besoin d'une solution technique innovante, offline-first, adaptée au milieu universitaire.
+	\newpage
+	
+	%==================== 2. ANALYSE ====================
+	\Needspace{14\baselineskip}
+	\section{Analyse et identification}
+	
+	\Needspace{9\baselineskip}
+	\subsection{Identification des acteurs}
+	Les acteurs du système se répartissent en acteurs principaux (humains), acteurs secondaires (matériels et logiciels) et acteurs externes. Le tableau~\ref{tab:acteurs} les recense avec leur type et leur rôle.
+	
+	\begin{table}[H]
+		\centering
+		\tablestyle
+		\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+			\hline
+			\rowcolor{primary}
+			\hcell{Acteur} & \hcell{Type} & \hcell{Rôle dans le système} \\
+			\hline
+			\textbf{Étudiant / Conducteur} & Humain principal & Déclenche une tentative de démarrage, pose son doigt, consulte son historique personnel. \\
+			\hline
+			\textbf{Administrateur / Propriétaire} & Humain principal & Enrôle les conducteurs, gère utilisateurs et motos, configure les paramètres, consulte historique et carte, reçoit les alertes, synchronise le journal. \\
+			\hline
+			\textbf{Capteur biométrique} & Matériel secondaire & Capture l'empreinte et fournit un template biométrique. \\
+			\hline
+			\textbf{Module GPS} & Matériel secondaire & Fournit la position géographique et l'horodatage UTC sans connexion internet. \\
+			\hline
+			\textbf{Démarreur / Immobilisateur} & Matériel secondaire & Autorise ou bloque le démarrage du moteur ; reste verrouillé en cas de panne (fail-safe). \\
+			\hline
+			\textbf{Service de notification} & Logiciel secondaire & Transmet les alertes à l'administrateur, avec la position de la tentative. \\
+			\hline
+			\textbf{Application mobile} & Logiciel secondaire & Permet au conducteur de consulter ses propres événements et de recevoir des notifications. \\
+			\hline
+			\textbf{Satellites GPS} & Externe & Fournissent passivement les signaux de positionnement et l'heure UTC. \\
+			\hline
+		\end{tabularx}
+		\caption{Acteurs impliqués et leurs rôles}
+		\label{tab:acteurs}
+	\end{table}
+	
+	\Needspace{9\baselineskip}
+	\subsection{Analyse de l'existant}
+	L'analyse de l'existant montre que les dispositifs actuels échouent parce qu'ils reposent sur des objets volables et n'offrent ni traçabilité ni localisation. Le tableau~\ref{tab:critique} synthétise cette critique.
+	
+	\begin{table}[H]
+		\centering
+		\tablestyle
+		\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+			\hline
+			\rowcolor{primary}
+			\hcell{Constat} & \hcell{Limite observée} & \hcell{Cause profonde} \\
+			\hline
+			Cadenas, bloque-disque, alarme, clé & Forçables, coupables, copiables & Authentification par objet possédé \\
+			\hline
+			Aucune trace des tentatives & Impossible de savoir qui, quand, où & Absence de journalisation et de localisation \\
+			\hline
+			Aucune alerte automatique & Propriétaire prévenu trop tard & Absence de détection d'anomalie \\
+			\hline
+		\end{tabularx}
+		\caption{Synthèse de la critique de l'existant}
+		\label{tab:critique}
+	\end{table}
+	
+	\Needspace{9\baselineskip}
+	\subsection{Identification des besoins}
+	Le système doit couvrir les besoins fonctionnels suivants :
+	\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+		\item enrôler les empreintes (BF-01) ;
+		\item authentifier un conducteur (BF-02) ;
+		\item autoriser ou refuser le démarrage (BF-03) ;
+		\item verrouiller la moto (BF-04) ;
+		\item acquérir et enregistrer la position GPS de chaque tentative (BF-05) ;
+		\item journaliser localement chaque tentative (BF-06) ;
+		\item bloquer après un nombre maximal de tentatives (BF-07) ;
+		\item envoyer une alerte avec position (BF-08) ;
+		\item synchroniser le journal de manière opportuniste (BF-09) ;
+		\item gérer les utilisateurs, motos et paramètres (BF-10) ;
+		\item consulter l'historique et la carte (BF-11).
+	\end{itemize}
+	
+	Les besoins non fonctionnels incluent : la sécurité (chiffrement, fail-safe), la disponibilité hors ligne, la performance (décision en moins de 3 secondes), la robustesse, la traçabilité (journal append-only chaîné par hash), l'ergonomie, l'autonomie énergétique, la confidentialité, la maintenabilité et le coût maîtrisé (aucun abonnement récurrent).
+	
+	%==================== 3. FAISABILITÉ ET PLANIFICATION ====================
+	\Needspace{24\baselineskip}
+	\section{Étude de faisabilité et planification}
+	\begin{conclusionbox}
+		L'étude de faisabilité conclut à la viabilité du projet sur les plans technique, économique, opérationnel, juridique et temporel : les composants retenus (microcontrôleur ESP32/STM32, capteur biométrique UART, module GPS passif NEO-6M ou u-blox, stockage microSD chiffré, relais d'immobilisation) sont matures, disponibles et documentés ; le coût du prototype reste compris entre 35~500 et 61~000~FCFA, sans abonnement récurrent puisque le GPS fonctionne sans internet et que la synchronisation est opportuniste (BLE, Wi-Fi ou USB) ; le système est offline-first, donc utilisable en parking couvert ou en zone blanche, et respecte le principe fail-safe ; les données biométriques et de localisation sont encadrées par le consentement, la minimisation, le chiffrement et une durée de rétention limitée ; enfin, le projet tient dans un calendrier de seize semaines, compatible avec le délai de la compétition et le calendrier académique, avec des risques identifiés et maîtrisables.
+	\end{conclusionbox}
+	
+	\bigskip
+	\begin{table}[H]
+		\centering
+		\tablestyle
+		\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+			\hline
+			\rowcolor{primary}
+			\hcell{Éléments} & \hcell{Prévisions} \\
+			\hline
+			\textbf{Personnel participant à la réalisation} &
+			Analyste, développeur, électronicien, testeurs\\
+			\hline
+			\textbf{Durée de réalisation} &
+			16 semaines (janvier à avril 2025) \\
+			\hline
+			\textbf{Budget} &
+			85~000~FCFA \\
+			\hline
+			\textbf{Technologies utiles} &
+			\textbf{Firmware embarqué} : C/C++ avec Arduino IDE, bibliothèques Adafruit Fingerprint, TinyGPS++ et mbedTLS. \newline
+			\textbf{Backend} : Python avec FastAPI et SQLite. \newline
+			\textbf{Console d'administration} : HTML/CSS/JavaScript. \\
+			\hline
+			\textbf{Hébergement ou mise en production} &
+			Serveur local de l'UNSTIM ou VPS et la console ; déploiement pilote sur quelques motos ; synchronisation BLE/Wi-Fi/USB ; rétention 90 jours ; maintenance préventive. \\
+			\hline
+		\end{tabularx}
+		\caption{Planification de la réalisation du projet}
+		\label{tab:planification}
+	\end{table}
+	
+	%==================== 4. COMPOSANTS ====================
+	\Needspace{26\baselineskip}
+	\section{Composants du dispositif}
+	\begin{table}[H]
+		\centering
+		\tablestyle
+		\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{0.36\textwidth}|>{\raggedright\arraybackslash}X|}
+			\hline
+			\rowcolor{primary}
+			\hcell{Équipement matériel} & \hcell{Rôle principal} \\
+			\hline
+			\textbf{Interface conducteur (bouton + voyants)} & Déclencher une tentative de démarrage et afficher le résultat (autorisé/refusé). \\
+			\hline
+			\textbf{Capteur biométrique} & Lire l'empreinte digitale et produire un template biométrique. \\
+			\hline
+			\textbf{Module GPS + antenne} & Fournir la position géographique et l'heure UTC sans connexion Internet. \\
+			\hline
+			\textbf{Microcontrôleur / contrôleur embarqué} & Orchestrer les étapes du système et appliquer les paramètres. \\
+			\hline
+			\textbf{Module démarrage / immobilisateur} & Autoriser ou bloquer le démarrage du moteur. \\
+			\hline
+			\textbf{Stockage local (microSD / mémoire flash)} & Conserver les templates, le journal et les alertes, de manière chiffrée. \\
+			\hline
+			\textbf{Module de communication (BLE / Wi-Fi)} & Synchroniser le journal local lorsqu'un canal est disponible. \\
+			\hline
+			\textbf{Alimentation + batterie de secours} & Alimenter le système et préserver l'état et le journal. \\
+			\hline
+			\textbf{Démarreur moteur} & Actionneur final qui démarre le moteur si l'autorisation est donnée. \\
+			\hline
+		\end{tabularx}
+		\caption{Composants matériels du dispositif et leurs rôles}
+		\label{tab:composants}
+	\end{table}
+	
+	\Needspace{9\baselineskip}
+	\subsection*{Schéma du fonctionnement}
+	Consultez ici le \href{https://lucid.app/lucidchart/4d412a3d-564d-40af-ac02-365e03b9b07c/edit?viewport_loc=-146%2C111%2C2743%2C1402%2C0_0&invitationId=inv_7bf1bb44-36e8-47a7-9cb0-2f5730feeaf3}{schéma du fonctionnement de dispositif}.
+	
+	\Needspace{9\baselineskip}
+	\subsection*{Scénario pratique}
+	
+	\stepbox{1-}{Lors de la première utilisation, l'administrateur enregistre les empreintes digitales des doigts de préférence du ou des conducteurs autorisés. Les templates biométriques sont stockés, chiffrés, dans la mémoire sécurisée du dispositif embarqué, et associés à la moto concernée.}
+	
+	\stepbox{2-}{Le conducteur se présente devant la moto et insère sa clé. Il met le contact. Le contrôleur embarqué réveille simultanément le module GPS et allume le capteur biométrique. Le conducteur place son doigt enregistré sur le capteur pour l'authentification.}
+	
+	\stepbox{3-}{Le microcontrôleur procède à la vérification de correspondance entre le template capturé et le template de référence. En parallèle, le module de localisation acquiert la position géographique (latitude, longitude, précision, horodatage UTC) à partir des signaux satellites.}
+	
+	\stepbox{4-}{Si la reconnaissance est validée, le microcontrôleur active le relais : le circuit d'allumage est connecté, une LED verte signale le succès, et le conducteur peut démarrer la moto. La position acquise est immédiatement associée à l'événement.}
+	
+	\stepbox{5-}{L'accès est automatiquement journalisé dans le stockage local sécurisé : identifiant de l'événement, date/heure UTC, position GPS, identifiant du conducteur, identifiant de la moto et résultat. Aucune connexion internet n'est requise à cette étape.}
+	
+	\stepbox{6-}{Si une empreinte non enregistrée est scannée ou incohérence entre les empreintes, le système refuse le démarrage et journalise l'échec avec sa position. Après trois échecs consécutifs, le système verrouille temporairement le démarreur, journalise l'événement, et envoie un message d'alerte à l'administrateur et au propriétaire, incluant la position de la tentative. Si le canal de notification n'est pas disponible immédiatement, l'alerte est stockée localement et transmise dès qu'un canal devient accessible.}
+	
+	\stepbox{7-}{En cas d'échec de l'une des authentifications, l'accès est refusé et l'événement est enregistré avec sa position et son horodatage. Le compteur de tentatives est incrémenté. En cas d'absence de fix GPS (parking couvert, tunnel, antenne débranchée), le système enregistre la dernière position connue ou la mention « position inconnue », sans jamais bloquer la journalisation ni le processus de décision.}
+	
+	\stepbox{8-}{Lorsqu'une occasion de synchronisation se présente (passage à proximité de l'administrateur en BLE, zone Wi-Fi connue, ou maintenance USB), le module de communication opportuniste remonte le journal local vers l'API de synchronisation, qui alimente la base de données centrale, la console d'administration (historique + carte des tentatives) et le service de notification. La synchronisation est différée et non bloquante : elle n'a jamais conditionné la décision de démarrer.}
+	
+	%==================== 5. MODÉLISATION UML ====================
+	\Needspace{24\baselineskip}
+	\section{Modélisation UML}
+	
+	Cette section présente les cinq diagrammes UML du système : cas d'utilisation, séquence, classes, activité et composants. Chaque diagramme est accompagné d'une brève description de ce qu'il capture.
+	
+	\Needspace{12\baselineskip}
+	\subsection{Diagramme de cas d'utilisation}
+	Le diagramme de cas d'utilisation met en évidence les interactions entre les acteurs et le système. 
+	Il distingue les acteurs principaux (le \textbf{Conducteur autorisé}, l'\textbf{Administrateur} et le \textbf{Propriétaire}) des acteurs secondaires matériels et logiciels (le \textbf{Capteur biométrique}, le \textbf{Module GPS}, le \textbf{Relais démarreur}, le \textbf{Canal de notification} et le \textbf{SI central}). 
+	La relation \texttt{<{}<include>{}>} montre que l'\textit{Authentification} inclut obligatoirement l'\textit{Acquisition de la position GPS} et la \textit{Journalisation de l'événement}, garantissant ainsi la traçabilité de chaque tentative. De plus, la relation \texttt{<{}<extend>{}>} illustre la robustesse du système : si le canal de notification est indisponible, l'alerte est mise en attente puis transmise ultérieurement, sans bloquer le processus.
+	
+	Consultez ici le \href{https://lucid.app/lucidchart/4d412a3d-564d-40af-ac02-365e03b9b07c/edit?viewport_loc=-1928%2C-1284%2C3287%2C2748%2C6e.P_6YPamZ4&invitationId=inv_7bf1bb44-36e8-47a7-9cb0-2f5730feeaf3}{diagramme de cas d'utilisation}.
+	
+	\Needspace{12\baselineskip}
+	\subsection{Diagramme de classes}
+	Le diagramme de classes structure les données et les responsabilités du système. 
+	Il s'articule autour du \texttt{DispositifEmbarqué} (le microcontrôleur), qui orchestre les composants matériels (\texttt{CapteurBiométrique}, \texttt{ModuleGPS}, \texttt{RelaisDémarreur}). 
+	La classe \texttt{Conducteur} est liée à ses \texttt{EmpreinteTemplate} chiffrées. La classe \texttt{ÉvénementAccès} assure la traçabilité : elle est créée par le \texttt{StockageLocalSécurisé} et est liée à une \texttt{PositionGPS}. La multiplicité \texttt{0..1} entre l'événement et la position est cruciale : elle acte le fait qu'un événement peut être enregistré même si le GPS n'a pas de fix (mode dégradé). Enfin, les classes \texttt{ModuleSynchronisation} et \texttt{SystèmeCentral} gèrent la remontée différée des données.
+	
+	Consultez ici le \href{https://lucid.app/lucidchart/0e6c4787-14b8-41d3-b511-9ae91f554be9/edit?viewport_loc=-1306%2C-1069%2C2839%2C2374%2C0_0&invitationId=inv_ba8e74f0-f048-4122-acea-6c3f85ced1f6}{diagramme de classe}.
+	
+	\Needspace{12\baselineskip}
+	\subsection{Diagramme de séquence}
+	Le diagramme de séquence détaille le scénario chronologique d'une tentative de démarrage, intégrant 11 participants. 
+	Il met en évidence deux aspects fondamentaux : 
+	\begin{itemize}
+		\item \textbf{Le parallélisme} : dès la mise du contact, le réveil du module GPS et l'acquisition de la position se font en parallèle de la capture biométrique, ce qui masque le temps de démarrage à froid (cold start) du GPS.
+		\item \textbf{La gestion des échecs et l'offline-first} : les blocs \texttt{alt} et \texttt{opt} montrent que la décision de démarrer est prise localement. En cas de succès, le relais est activé ; en cas d'échec (ou après 3 échecs consécutifs), le relais reste ouvert, l'événement est journalisé, et l'alerte est transmise ou mise en attente. La synchronisation finale vers l'API est totalement dissociée de la décision de démarrer.
+	\end{itemize}
+	
+	Consultez ici le \href{https://lucid.app/lucidchart/0e6c4787-14b8-41d3-b511-9ae91f554be9/edit?viewport_loc=-2352%2C-1552%2C5092%2C4258%2Cu-~Pzy607nPj&invitationId=inv_ba8e74f0-f048-4122-acea-6c3f85ced1f6}{diagramme de séquence}.
+	
+	\Needspace{12\baselineskip}
+	\subsection{Diagramme d'activité}
+	Le diagramme d'activité représente le flux de contrôle du démarrage sécurisé. 
+	Il illustre la double sécurité : l'insertion de la clé (mise du contact) n'autorise pas le démarrage à elle seule. Le flux se scinde (fork) pour acquérir la position GPS et comparer l'empreinte. 
+	Un premier losange décisionnel vérifie la correspondance biométrique (succès = LED verte et fermeture du relais ; échec = LED rouge et incrémentation du compteur). Un second losange gère le verrouillage temporaire après 3 échecs consécutifs. Tous les chemins (succès, échec, verrouillage) convergent vers l'enregistrement local, suivi d'une synchronisation conditionnelle selon la disponibilité du canal.
+	
+	Consultez ici le \href{https://lucid.app/lucidchart/0e6c4787-14b8-41d3-b511-9ae91f554be9/edit?viewport_loc=-2528%2C-215%2C5948%2C3040%2CHhaQvX1DOMx4&invitationId=inv_ba8e74f0-f048-4122-acea-6c3f85ced1f6}{diagramme d'activité}.
+	
+	\Needspace{12\baselineskip}
+	\subsection{Diagramme de composants}
+	Le diagramme de composants présente l'architecture physique et logicielle en quatre couches distinctes : 
+	\begin{enumerate}
+		\item \textbf{Interfaces} (interface conducteur, application propriétaire, console administrateur) ;
+		\item \textbf{Système embarqué} (contrôleur, capteur, GPS, relais) ;
+		\item \textbf{Communication et services} (module de synchronisation, API centrale, service de notification) ;
+		\item \textbf{Données} (stockage local chiffré, base centrale, référentiel).
+	\end{enumerate}
+	Les interfaces explicites (\texttt{IBiometrie}, \texttt{ILocalisation}, \texttt{IJournal}, \texttt{ISynchronisation}, \texttt{IPersistance}, etc.) garantissent le découplage des composants. Cette modularité permet de remplacer un élément (par exemple le module GPS) sans impacter le reste du système, et confirme le principe selon lequel la synchronisation (\texttt{ISynchronisation}) est un service à part qui ne conditionne jamais la décision locale.
+	
+	Consultez ici le \href{https://lucid.app/lucidchart/0e6c4787-14b8-41d3-b511-9ae91f554be9/edit?viewport_loc=-476%2C-540%2C2380%2C1217%2C9haQO5BJvjfh&invitationId=inv_ba8e74f0-f048-4122-acea-6c3f85ced1f6}{diagramme de composants}.
+	\newpage
+	%==================== CONCLUSION ====================
+	\Needspace{14\baselineskip}
+	\section*{Conclusion générale}
+	\addcontentsline{toc}{section}{Conclusion générale}
+	
+	Face aux vols de motos enregistrés à l'UNSTIM en janvier 2025, ce projet a conçu un système de sécurisation par démarrage biométrique et journalisation GPS. L'analyse a montré que les dispositifs classiques échouent car ils reposent sur des objets volables et n'offrent ni traçabilité ni localisation. La solution proposée combine empreinte digitale, position GPS et stockage local chiffré, dans une architecture \textbf{offline-first} où la décision de démarrer ne dépend jamais d'internet.
+	
+	La modélisation UML a formalisé cette solution sous cinq vues : cas d'utilisation, séquence, classes, activité et composants. Elle met en évidence la double sécurité (clé + biométrie), le parallélisme entre acquisition GPS et capture biométrique, la dégradation gracieuse en l'absence de fix, le verrouillage après trois échecs et la synchronisation opportuniste des alertes. Le système assure ainsi traçabilité, alertes géolocalisées et fonctionnement autonome, pour un coût maîtrisé et sans abonnement.
+	
+	Ce travail reste une conception : le prototype et les tests terrain constituent la prochaine étape. À terme, le dispositif pourra être enrichi d'une géolocalisation temps réel et étendu à d'autres véhicules. Il illustre surtout la valeur d'une démarche de génie logicielle rigoureuse pour transformer un problème réel en une solution structurée et prête à être réalisée.
+\end{document}
